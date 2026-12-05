@@ -33,6 +33,7 @@ entry fails) are in 26.2.6.
 | 0016 | Explicit synchronisation for VM operations from amdgpu 3.66 on (was 3.65: upstream's 3.65 is a different feature, which Valve's kernel skips) | Valve only |
 | 0017-0020 | **Sparse binding in one ioctl:** RADV collects a submission's sparse binds and hands them to the kernel with `AMDGPU_GEM_VA2`, with the submission's semaphores as kernel-side waits and signals, instead of one ioctl per bind after a CPU wait. Active whenever the kernel has amdgpu 3.66 (not tied to `radv_vm_explicit_sync`); other kernels keep the old path (one ioctl per bind after a CPU wait). With it the `AMDGPU_VM_EXPLICIT_SYNC` path of 0005-0009 goes: `radv_vm_explicit_sync` now only keeps 0006's wait for an idle queue before old preambles are freed | Valve only |
 | 0021, 0022 | Fixes for 0019 (Matthew Schwartz): when a sparse range is unbound on a GPU with the null PRT bug (GFX10 to GFX12 except GFX9, so the Deck), each mapping of RADV's 8 MiB zero buffer now has the size of its chunk instead of the whole range (a range over 8 MiB made the `AMDGPU_GEM_VA2` ioctl fail with `-EINVAL`) and the same page flags as the old path (it was mapped without access flags) | Valve only |
+| 0023-0026 | `steamos-26.05.23` (Samuel Pitoiset, 2026-12-04), Valve's follow-ups to 0015-0022: every check of the batched path goes through one helper, `radv_vm_explicit_sync_enabled()` (the kernel's support and the `radv_vm_explicit_sync` driconf option, so the path can be switched off in one place); the unused wait objects of the single-bind path and the winsys copy of the option are removed; `radv_amdgpu_bo_va_op_multi()` frees its arrays on every return; and it passes the number of real syncobjs to the ioctl instead of the counts with dummy syncs (0019's quirk) | Valve only |
 
 Rebased onto 26.2.5 by Io (noted in each patch): 0008 (calls changed
 upstream, sync type moved out of the winsys), 0009 and 0014 (RADV's driconf
@@ -48,7 +49,8 @@ both away from the patched lines).
 x86_64, 2026-11-18; the structs in 0015 compared with the kernel's
 `include/uapi/drm/amdgpu_drm.h` of `7.3.1-valve3`). Valve's
 `ac_drm_bo_va2_op_raw()` call in 0019 passes the full wait and signal
-counts although the arrays skip dummy syncs; kept as Valve has it.
+counts although the arrays skip dummy syncs; kept as Valve had it, and
+fixed by Valve's 0026 (2026-12-04).
 0021 and 0022 apply after them with offset 1, without fuzz, and RADV
 compiles (2026-11-25). Valve's `jupiter-3.9` reverted 0015-0020 on
 2026-11-24 (`steamos-26.05.21.1`, stable branch); its main took these two
@@ -62,6 +64,14 @@ for compute and ray tracing) and `00-radv-defaults.conf` (a World of
 Warcraft entry), both away from the patched lines. RADV, radeonsi and
 `loader_dri3_helper.c` compile (x86_64; the one warning in
 `loader_dri3_helper.c`, an unchecked `pread()`, is in Valve's 0001).
+
+0023-0026 (2026-12-05): Valve's tree differs from Io's 26.2.8 around
+0015-0020 (Io's radv_queue.c check spans two lines; the winsys is created
+in `radv_device.c` with the `radeon_info` argument, not in
+`radv_physical_device.c`), so 0023 and 0024 are ported by hand: the same
+changes at Io's places (the `+`/`-` lines differ from Valve's only where
+the surrounding code does); 0025 and 0026 apply unchanged. With 0001-0026
+RADV compiles without warnings (x86_64).
 
 Left out: Valve's `radv: always consider some outputs as invariant` (in
 26.2.5 already), CI expectation files and Valve's pick script.

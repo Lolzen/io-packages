@@ -1,0 +1,303 @@
+From fa24d7a75b497e85227212ac5120e461cf436b31 Mon Sep 17 00:00:00 2001
+From: Samuel Pitoiset <samuel.pitoiset@gmail.com>
+Date: Fri, 4 Dec 2026 11:07:08 +0100
+Subject: [PATCH 24/26] STEAMOS: radv: remove dead code for
+ buffer_virtual_bind()
+
+The wait objects are no longer used with the new VA2 approach.
+
+Signed-off-by: Samuel Pitoiset <samuel.pitoiset@gmail.com>
+---
+ src/amd/vulkan/radv_buffer.c                  |  2 +-
+ src/amd/vulkan/radv_physical_device.c         |  3 +-
+ src/amd/vulkan/radv_radeon_winsys.h           |  3 +-
+ src/amd/vulkan/winsys/amdgpu/radv_amdgpu_bo.c | 61 ++++++-------------
+ .../vulkan/winsys/amdgpu/radv_amdgpu_winsys.c |  4 +-
+ .../vulkan/winsys/amdgpu/radv_amdgpu_winsys.h |  1 -
+ .../winsys/amdgpu/radv_amdgpu_winsys_public.h |  2 +-
+ 7 files changed, 24 insertions(+), 52 deletions(-)
+
+diff --git a/src/amd/vulkan/radv_buffer.c b/src/amd/vulkan/radv_buffer.c
+index 7c55cd8..e3211e2 100644
+--- a/src/amd/vulkan/radv_buffer.c
++++ b/src/amd/vulkan/radv_buffer.c
+@@ -326,7 +326,7 @@ radv_bo_virtual_bind(struct radv_device *device, uint32_t bind_count,
+    for (uint32_t i = 0; i < bind_count; ++i) {
+       if (!vm_explicit_sync_enabled) {
+          result = ws->buffer_virtual_bind(ws, bind_infos[i].parent, bind_infos[i].offset, bind_infos[i].size,
+-                                          bind_infos[i].bo, bind_infos[i].bo_offset, wait_count, waits);
++                                          bind_infos[i].bo, bind_infos[i].bo_offset);
+          if (result != VK_SUCCESS)
+             return i ? vk_device_set_lost(&device->vk, "Sparse binding operation partially failed") : result;
+       }
+diff --git a/src/amd/vulkan/radv_device.c b/src/amd/vulkan/radv_device.c
+index 4dad571..b6b8fb8 100644
+--- a/src/amd/vulkan/radv_device.c
++++ b/src/amd/vulkan/radv_device.c
+@@ -1345,7 +1345,7 @@ radv_create_winsys(struct radv_device *device)
+       pdev->drm_device_type == RADV_DRM_DEVICE_AMDGPU_VPIPE || pdev->drm_device_type == RADV_DRM_DEVICE_VIRTIO;
+ 
+    result = radv_amdgpu_winsys_create(fd, &pdev->info, instance->debug_flags, instance->perftest_flags, is_virtio,
+-                                      instance->drirc.features.vm_explicit_sync, &device->ws);
++                                      &device->ws);
+ 
+    if (fd != -1)
+       close(fd);
+diff --git a/src/amd/vulkan/radv_radeon_winsys.h b/src/amd/vulkan/radv_radeon_winsys.h
+index 64bf0fd..37c90dd 100644
+--- a/src/amd/vulkan/radv_radeon_winsys.h
++++ b/src/amd/vulkan/radv_radeon_winsys.h
+@@ -269,8 +269,7 @@ struct radeon_winsys {
+    void (*buffer_get_metadata)(struct radeon_winsys *ws, struct radeon_winsys_bo *bo, struct radeon_bo_metadata *md);
+ 
+    VkResult (*buffer_virtual_bind)(struct radeon_winsys *ws, struct radeon_winsys_bo *parent, uint64_t offset,
+-                                   uint64_t size, struct radeon_winsys_bo *bo, uint64_t bo_offset, uint32_t wait_count,
+-                                   const struct vk_sync_wait *waits);
++                                   uint64_t size, struct radeon_winsys_bo *bo, uint64_t bo_offset);
+ 
+    VkResult (*buffer_virtual_bind_many)(struct radeon_winsys *ws, uint32_t bind_count,
+                                         struct radv_winsys_virtual_bind_info *binds, uint32_t wait_count,
+diff --git a/src/amd/vulkan/winsys/amdgpu/radv_amdgpu_bo.c b/src/amd/vulkan/winsys/amdgpu/radv_amdgpu_bo.c
+index de961b9..994241c 100644
+--- a/src/amd/vulkan/winsys/amdgpu/radv_amdgpu_bo.c
++++ b/src/amd/vulkan/winsys/amdgpu/radv_amdgpu_bo.c
+@@ -75,27 +75,8 @@ radv_amdgpu_va_op_flags(struct radv_amdgpu_winsys *ws, uint32_t bo_flags)
+ 
+ static int
+ radv_amdgpu_bo_va_op(struct radv_amdgpu_winsys *ws, uint32_t bo_handle, uint64_t offset, uint64_t size, uint64_t addr,
+-                     uint32_t bo_flags, uint64_t internal_flags, uint32_t ops, uint32_t wait_count,
+-                     const struct vk_sync_wait *waits)
++                     uint32_t bo_flags, uint64_t internal_flags, uint32_t ops)
+ {
+-   uint64_t wait_idx = 0;
+-
+-   STACK_ARRAY(uint32_t, wait_syncobj, wait_count);
+-
+-   if (!wait_syncobj)
+-      return -ENOMEM;
+-
+-   if (ws->info.has_explicit_sync_vm_ops && ws->vm_explicit_sync) {
+-      for (uint32_t i = 0; i < wait_count; ++i) {
+-         if (waits[i].sync->type == &vk_sync_dummy_type)
+-            continue;
+-
+-         assert(vk_sync_type_is_drm_syncobj(waits[i].sync->type));
+-         wait_syncobj[wait_idx] = ((struct vk_drm_syncobj *)waits[i].sync)->syncobj;
+-         ++wait_idx;
+-      }
+-   }
+-
+    uint64_t flags = internal_flags;
+    int r;
+ 
+@@ -123,7 +104,7 @@ radv_amdgpu_bo_va_op(struct radv_amdgpu_winsys *ws, uint32_t bo_handle, uint64_t
+       simple_mtx_unlock(&ws->vm_ioctl_lock);
+ 
+       if (r)
+-         goto out;
++         return r;
+ 
+       r = ac_drm_cs_syncobj_timeline_wait(ws->dev, &ws->vm_timeline_syncobj, &vm_timeline_point, 1, INT64_MAX,
+                                           DRM_SYNCOBJ_WAIT_FLAGS_WAIT_ALL | DRM_SYNCOBJ_WAIT_FLAGS_WAIT_FOR_SUBMIT,
+@@ -135,8 +116,6 @@ radv_amdgpu_bo_va_op(struct radv_amdgpu_winsys *ws, uint32_t bo_handle, uint64_t
+    if (r != 0)
+       fprintf(stderr, "VA op failed: %d!\n", r);
+ 
+-out:
+-   STACK_ARRAY_FINISH(wait_syncobj);
+    return r;
+ }
+ 
+@@ -253,7 +232,7 @@ radv_amdgpu_virtual_bo_bind_low_null_prt(struct radv_amdgpu_winsys *ws, struct r
+       int r;
+ 
+       r = radv_amdgpu_bo_va_op(ws, radv_amdgpu_winsys_bo(ws->null_prt_bug.bo)->bo_handle, 0, chunk_size,
+-                               low_va + bo_offset + offset, 0, 0, ops, 0, NULL);
++                               low_va + bo_offset + offset, 0, 0, ops);
+       if (r)
+          return r;
+ 
+@@ -269,7 +248,7 @@ radv_amdgpu_virtual_bo_init_mapping(struct radv_amdgpu_winsys *ws, struct radv_a
+ {
+    int r;
+ 
+-   r = radv_amdgpu_bo_va_op(ws, 0, 0, size, bo->base.va, 0, AMDGPU_VM_PAGE_PRT, AMDGPU_VA_OP_MAP, 0, NULL);
++   r = radv_amdgpu_bo_va_op(ws, 0, 0, size, bo->base.va, 0, AMDGPU_VM_PAGE_PRT, AMDGPU_VA_OP_MAP);
+    if (r)
+       return r;
+ 
+@@ -288,7 +267,7 @@ radv_amdgpu_virtual_bo_clear_mapping(struct radv_amdgpu_winsys *ws, struct radv_
+ {
+    int r;
+ 
+-   r = radv_amdgpu_bo_va_op(ws, 0, 0, bo->base.size, bo->base.va, 0, 0, AMDGPU_VA_OP_CLEAR, 0, NULL);
++   r = radv_amdgpu_bo_va_op(ws, 0, 0, bo->base.size, bo->base.va, 0, 0, AMDGPU_VA_OP_CLEAR);
+    if (r)
+       return r;
+ 
+@@ -296,7 +275,7 @@ radv_amdgpu_virtual_bo_clear_mapping(struct radv_amdgpu_winsys *ws, struct radv_
+       /* Clear the "LOW" address space mapping when it's released. */
+       const uint64_t low_va = radv_amdgpu_virtual_bo_get_low_addr(ws, bo);
+ 
+-      r = radv_amdgpu_bo_va_op(ws, 0, 0, bo->base.size, low_va, 0, 0, AMDGPU_VA_OP_CLEAR, 0, NULL);
++      r = radv_amdgpu_bo_va_op(ws, 0, 0, bo->base.size, low_va, 0, 0, AMDGPU_VA_OP_CLEAR);
+    }
+ 
+    return r;
+@@ -304,13 +283,12 @@ radv_amdgpu_virtual_bo_clear_mapping(struct radv_amdgpu_winsys *ws, struct radv_
+ 
+ static int
+ radv_amdgpu_virtual_bo_map(struct radv_amdgpu_winsys *ws, struct radv_amdgpu_winsys_bo *parent, uint64_t offset,
+-                           uint64_t size, struct radv_amdgpu_winsys_bo *bo, uint64_t bo_offset, uint32_t wait_count,
+-                           const struct vk_sync_wait *waits)
++                           uint64_t size, struct radv_amdgpu_winsys_bo *bo, uint64_t bo_offset)
+ {
+    int r;
+ 
+    r = radv_amdgpu_bo_va_op(ws, bo->bo_handle, bo_offset, size, parent->base.va + offset,
+-                            bo->flags & RADEON_FLAG_GL2_BYPASS, 0, AMDGPU_VA_OP_REPLACE, wait_count, waits);
++                            bo->flags & RADEON_FLAG_GL2_BYPASS, 0, AMDGPU_VA_OP_REPLACE);
+    if (r)
+       return r;
+ 
+@@ -319,7 +297,7 @@ radv_amdgpu_virtual_bo_map(struct radv_amdgpu_winsys *ws, struct radv_amdgpu_win
+       const uint64_t low_va = radv_amdgpu_virtual_bo_get_low_addr(ws, parent);
+ 
+       r = radv_amdgpu_bo_va_op(ws, bo->bo_handle, bo_offset, size, low_va + offset, bo->flags & RADEON_FLAG_GL2_BYPASS,
+-                               0, AMDGPU_VA_OP_REPLACE, wait_count, waits);
++                               0, AMDGPU_VA_OP_REPLACE);
+       if (r)
+          return r;
+    }
+@@ -330,11 +308,11 @@ radv_amdgpu_virtual_bo_map(struct radv_amdgpu_winsys *ws, struct radv_amdgpu_win
+ 
+ static int
+ radv_amdgpu_virtual_bo_unmap(struct radv_amdgpu_winsys *ws, struct radv_amdgpu_winsys_bo *parent, uint64_t offset,
+-                             uint64_t size, uint32_t wait_count, const struct vk_sync_wait *waits)
++                             uint64_t size)
+ {
+    int r;
+ 
+-   r = radv_amdgpu_bo_va_op(ws, 0, 0, size, parent->base.va + offset, 0, AMDGPU_VM_PAGE_PRT, AMDGPU_VA_OP_REPLACE, wait_count, waits);
++   r = radv_amdgpu_bo_va_op(ws, 0, 0, size, parent->base.va + offset, 0, AMDGPU_VM_PAGE_PRT, AMDGPU_VA_OP_REPLACE);
+    if (r)
+       return r;
+ 
+@@ -353,8 +331,7 @@ radv_amdgpu_virtual_bo_unmap(struct radv_amdgpu_winsys *ws, struct radv_amdgpu_w
+ 
+ static VkResult
+ radv_amdgpu_winsys_bo_virtual_bind(struct radeon_winsys *_ws, struct radeon_winsys_bo *_parent, uint64_t offset,
+-                                   uint64_t size, struct radeon_winsys_bo *_bo, uint64_t bo_offset, uint32_t wait_count,
+-                                   const struct vk_sync_wait *waits)
++                                   uint64_t size, struct radeon_winsys_bo *_bo, uint64_t bo_offset)
+ {
+    struct radv_amdgpu_winsys *ws = radv_amdgpu_winsys(_ws);
+    struct radv_amdgpu_winsys_bo *parent = (struct radv_amdgpu_winsys_bo *)_parent;
+@@ -368,9 +345,9 @@ radv_amdgpu_winsys_bo_virtual_bind(struct radeon_winsys *_ws, struct radeon_wins
+     * will first unmap all existing VA that overlap the requested range and then map.
+     */
+    if (bo) {
+-      r = radv_amdgpu_virtual_bo_map(ws, parent, offset, size, bo, bo_offset, wait_count, waits);
++      r = radv_amdgpu_virtual_bo_map(ws, parent, offset, size, bo, bo_offset);
+    } else {
+-      r = radv_amdgpu_virtual_bo_unmap(ws, parent, offset, size, wait_count, waits);
++      r = radv_amdgpu_virtual_bo_unmap(ws, parent, offset, size);
+    }
+ 
+    if (r) {
+@@ -571,10 +548,10 @@ radv_amdgpu_winsys_bo_destroy(struct radeon_winsys *_ws, struct radeon_winsys_bo
+    if (bo->flags & RADEON_FLAG_VM_PAD_1PAGE) {
+       /* Unmap the VM padding separately because the ioctl can only unmap one mapping at a time. */
+       radv_amdgpu_bo_va_op(ws, bo->bo_handle, 0, 4096, bo->base.va + align64(bo->base.size, 4096), 0, 0,
+-                           AMDGPU_VA_OP_UNMAP, 0, NULL);
++                           AMDGPU_VA_OP_UNMAP);
+    }
+ 
+-   radv_amdgpu_bo_va_op(ws, bo->bo_handle, 0, va_size, bo->base.va, 0, 0, AMDGPU_VA_OP_UNMAP, 0, NULL);
++   radv_amdgpu_bo_va_op(ws, bo->bo_handle, 0, va_size, bo->base.va, 0, 0, AMDGPU_VA_OP_UNMAP);
+    ac_drm_bo_free(ws->dev, bo->bo);
+ 
+    if (bo->base.initial_domain & RADEON_DOMAIN_VRAM) {
+@@ -834,7 +811,7 @@ radv_amdgpu_winsys_bo_create(struct radeon_winsys *_ws, uint64_t size, unsigned
+    r = ac_drm_bo_export(ws->dev, buf_handle, amdgpu_bo_handle_type_kms, &kms_handle);
+    assert(!r);
+ 
+-   r = radv_amdgpu_bo_va_op(ws, kms_handle, 0, size, va, flags, 0, AMDGPU_VA_OP_MAP, 0, NULL);
++   r = radv_amdgpu_bo_va_op(ws, kms_handle, 0, size, va, flags, 0, AMDGPU_VA_OP_MAP);
+    if (r) {
+       fprintf(stderr, "radv/amdgpu: Failed to map buffer VA: %d", r);
+       result = VK_ERROR_OUT_OF_DEVICE_MEMORY;
+@@ -844,7 +821,7 @@ radv_amdgpu_winsys_bo_create(struct radeon_winsys *_ws, uint64_t size, unsigned
+    if (flags & RADEON_FLAG_VM_PAD_1PAGE) {
+       /* Map the first page of the same BO as read-only after the BO itself. */
+       r = radv_amdgpu_bo_va_op(ws, kms_handle, 0, 4096, va + align64(size, 4096), flags | RADEON_FLAG_READ_ONLY, 0,
+-                               AMDGPU_VA_OP_MAP, 0, NULL);
++                               AMDGPU_VA_OP_MAP);
+       if (r) {
+          fprintf(stderr, "radv/amdgpu: Failed to map buffer VA: %d\n", r);
+          result = VK_ERROR_OUT_OF_DEVICE_MEMORY;
+@@ -1032,7 +1009,7 @@ radv_amdgpu_winsys_bo_from_ptr(struct radeon_winsys *_ws, void *pointer, uint64_
+    ASSERTED int r = ac_drm_bo_export(ws->dev, buf_handle, amdgpu_bo_handle_type_kms, &kms_handle);
+    assert(!r);
+ 
+-   if (radv_amdgpu_bo_va_op(ws, kms_handle, 0, size, va, 0, 0, AMDGPU_VA_OP_MAP, 0, NULL)) {
++   if (radv_amdgpu_bo_va_op(ws, kms_handle, 0, size, va, 0, 0, AMDGPU_VA_OP_MAP)) {
+       result = VK_ERROR_UNKNOWN;
+       goto error_va_map;
+    }
+@@ -1119,7 +1096,7 @@ radv_amdgpu_winsys_bo_from_fd(struct radeon_winsys *_ws, int fd, unsigned priori
+       goto error_query;
+    }
+ 
+-   r = radv_amdgpu_bo_va_op(ws, kms_handle, 0, result.alloc_size, va, 0, 0, AMDGPU_VA_OP_MAP, 0, NULL);
++   r = radv_amdgpu_bo_va_op(ws, kms_handle, 0, result.alloc_size, va, 0, 0, AMDGPU_VA_OP_MAP);
+    if (r) {
+       vk_result = VK_ERROR_OUT_OF_DEVICE_MEMORY;
+       goto error_va_map;
+diff --git a/src/amd/vulkan/winsys/amdgpu/radv_amdgpu_winsys.c b/src/amd/vulkan/winsys/amdgpu/radv_amdgpu_winsys.c
+index 0472c82..c47d421 100644
+--- a/src/amd/vulkan/winsys/amdgpu/radv_amdgpu_winsys.c
++++ b/src/amd/vulkan/winsys/amdgpu/radv_amdgpu_winsys.c
+@@ -220,7 +220,7 @@ radv_amdgpu_winsys_unreserve_vmid(struct radeon_winsys *rws)
+ 
+ VkResult
+ radv_amdgpu_winsys_create(int fd, const struct radeon_info *info, uint64_t debug_flags, uint64_t perftest_flags,
+-                          bool is_virtio, bool vm_explicit_sync, struct radeon_winsys **winsys)
++                          bool is_virtio, struct radeon_winsys **winsys)
+ {
+    VkResult result = VK_SUCCESS;
+ 
+@@ -270,7 +270,6 @@ radv_amdgpu_winsys_create(int fd, const struct radeon_info *info, uint64_t debug
+    ws->perftest = perftest_flags;
+    ws->zero_all_vram_allocs = debug_flags & RADV_DEBUG_ZERO_VRAM;
+    ws->debug_vm = debug_flags & RADV_DEBUG_VM;
+-   ws->vm_explicit_sync = vm_explicit_sync;
+    u_rwlock_init(&ws->global_bo_list.lock);
+    list_inithead(&ws->log_bo_list);
+    u_rwlock_init(&ws->log_bo_list_lock);
+diff --git a/src/amd/vulkan/winsys/amdgpu/radv_amdgpu_winsys.h b/src/amd/vulkan/winsys/amdgpu/radv_amdgpu_winsys.h
+index d84429f..02c5fbd 100644
+--- a/src/amd/vulkan/winsys/amdgpu/radv_amdgpu_winsys.h
++++ b/src/amd/vulkan/winsys/amdgpu/radv_amdgpu_winsys.h
+@@ -52,7 +52,6 @@ struct radv_amdgpu_winsys {
+    bool chain_ib;
+    bool zero_all_vram_allocs;
+    bool debug_vm;
+-   bool vm_explicit_sync;
+    uint64_t perftest;
+ 
+    struct radv_amdgpu_alloc_tracker *alloc_tracker;
+diff --git a/src/amd/vulkan/winsys/amdgpu/radv_amdgpu_winsys_public.h b/src/amd/vulkan/winsys/amdgpu/radv_amdgpu_winsys_public.h
+index ace4f38..cc3a484 100644
+--- a/src/amd/vulkan/winsys/amdgpu/radv_amdgpu_winsys_public.h
++++ b/src/amd/vulkan/winsys/amdgpu/radv_amdgpu_winsys_public.h
+@@ -18,8 +18,7 @@
+ #include "vk_sync.h"
+ 
+ VkResult radv_amdgpu_winsys_create(int fd, const struct radeon_info *info, uint64_t debug_flags,
+-                                   uint64_t perftest_flags, bool is_virtio, bool vm_explicit_sync,
+-                                   struct radeon_winsys **winsys);
++                                   uint64_t perftest_flags, bool is_virtio, struct radeon_winsys **winsys);
+ 
+ struct radeon_winsys_info {
+    struct radeon_info base;

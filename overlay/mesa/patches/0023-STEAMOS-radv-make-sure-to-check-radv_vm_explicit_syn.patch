@@ -1,0 +1,87 @@
+From e97629e67f83a74b28de1e1ca9b3308ce784efce Mon Sep 17 00:00:00 2001
+From: Samuel Pitoiset <samuel.pitoiset@gmail.com>
+Date: Fri, 4 Dec 2026 10:59:06 +0100
+Subject: [PATCH 23/26] STEAMOS: radv: make sure to check radv_vm_explicit_sync
+ everywhere
+
+To be able to disable it easily.
+
+Signed-off-by: Samuel Pitoiset <samuel.pitoiset@gmail.com>
+---
+ src/amd/vulkan/radv_buffer.c          | 5 +++--
+ src/amd/vulkan/radv_physical_device.h | 7 +++++++
+ src/amd/vulkan/radv_queue.c           | 7 +++----
+ 3 files changed, 13 insertions(+), 6 deletions(-)
+
+diff --git a/src/amd/vulkan/radv_buffer.c b/src/amd/vulkan/radv_buffer.c
+index 3560994..7c55cd8 100644
+--- a/src/amd/vulkan/radv_buffer.c
++++ b/src/amd/vulkan/radv_buffer.c
+@@ -314,16 +314,17 @@ radv_bo_virtual_bind(struct radv_device *device, uint32_t bind_count,
+    struct radv_physical_device *pdev = radv_device_physical(device);
+    struct radv_instance *instance = radv_physical_device_instance(pdev);
+    struct radeon_winsys *ws = device->ws;
++   const bool vm_explicit_sync_enabled = radv_vm_explicit_sync_enabled(pdev);
+    VkResult result;
+ 
+-   if (pdev->info.has_explicit_sync_vm_ops) {
++   if (vm_explicit_sync_enabled) {
+       result = ws->buffer_virtual_bind_many(ws, bind_count, bind_infos, wait_count, waits, signal_count, signals);
+       if (result != VK_SUCCESS)
+          return result;
+    }
+ 
+    for (uint32_t i = 0; i < bind_count; ++i) {
+-      if (!pdev->info.has_explicit_sync_vm_ops) {
++      if (!vm_explicit_sync_enabled) {
+          result = ws->buffer_virtual_bind(ws, bind_infos[i].parent, bind_infos[i].offset, bind_infos[i].size,
+                                           bind_infos[i].bo, bind_infos[i].bo_offset, wait_count, waits);
+          if (result != VK_SUCCESS)
+diff --git a/src/amd/vulkan/radv_physical_device.h b/src/amd/vulkan/radv_physical_device.h
+index b2b681c..3ab8cb7 100644
+--- a/src/amd/vulkan/radv_physical_device.h
++++ b/src/amd/vulkan/radv_physical_device.h
+@@ -308,4 +308,11 @@ radv_get_combined_image_sampler_offset(const struct radv_physical_device *pdev)
+    return radv_get_combined_image_sampler_desc_size(pdev) - RADV_SAMPLER_DESC_SIZE;
+ }
+ 
++static inline bool
++radv_vm_explicit_sync_enabled(const struct radv_physical_device *pdev)
++{
++   const struct radv_instance *instance = radv_physical_device_instance(pdev);
++   return pdev->info.has_explicit_sync_vm_ops && instance->drirc.features.vm_explicit_sync;
++}
++
+ #endif /* RADV_PHYSICAL_DEVICE_H */
+diff --git a/src/amd/vulkan/radv_queue.c b/src/amd/vulkan/radv_queue.c
+index b3363dc..38aa494 100644
+--- a/src/amd/vulkan/radv_queue.c
++++ b/src/amd/vulkan/radv_queue.c
+@@ -1122,8 +1122,7 @@ radv_update_preamble_cs(struct radv_queue_state *queue_state, struct radv_queue
+        compute_scratch_bo != queue_state->compute_scratch_bo || esgs_ring_bo != queue_state->esgs_ring_bo ||
+        gsvs_ring_bo != queue_state->gsvs_ring_bo || descriptor_bo != queue_state->descriptor_bo) {
+ 
+-      if (radv_device_physical(device)->info.has_explicit_sync_vm_ops &&
+-          radv_physical_device_instance(radv_device_physical(device))->drirc.features.vm_explicit_sync) {
++      if (radv_vm_explicit_sync_enabled(pdev)) {
+          bool success =
+             device->ws->ctx_wait_idle(queue->hw_ctx, radv_queue_ring(queue), queue->vk.index_in_family);
+          if (!success) {
+@@ -1901,7 +1900,7 @@ radv_queue_sparse_submit(struct vk_queue *vqueue, struct vk_queue_submit *submis
+    if (result != VK_SUCCESS)
+       goto fail;
+ 
+-   if (!pdev->info.has_explicit_sync_vm_ops) {
++   if (!radv_vm_explicit_sync_enabled(pdev)) {
+       /* We do a CPU wait here, in part to avoid more winsys mechanisms. In the likely kernel explicit
+        * sync mechanism, we'd need to do a CPU wait anyway. Haven't seen this be a perf issue yet, but
+        * we have to make sure the queue always has its submission thread enabled. */
+@@ -1947,7 +1946,7 @@ radv_queue_submit(struct vk_queue *vqueue, struct vk_queue_submit *submission)
+          goto fail;
+ 
+       assert(!submission->command_buffer_count);
+-      if (pdev->info.has_explicit_sync_vm_ops)
++      if (radv_vm_explicit_sync_enabled(pdev))
+          return VK_SUCCESS;
+    }
+ 
