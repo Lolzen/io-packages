@@ -66,7 +66,15 @@ case $verb in
                 --reset-user-data) user=1 ;;
                 --reset-all) os=1; user=1 ;;
                 scanuuid=*) ;;
-                *) echo "$0: ignoring unknown argument $arg" >&2 ;;
+                *)
+                    # As Valve's factory-reset since 2026-11-24: refuse
+                    # instead of resetting with the arguments understood
+                    # (an argument Steam adds later could mean a narrower
+                    # reset). The argument stays out of the JSON answer.
+                    echo "$0: unknown argument $arg, nothing reset" >&2
+                    answer factory-reset 400 "Unknown argument"
+                    exit 1
+                    ;;
             esac
         done
         [ $os -eq 0 ] && [ $user -eq 0 ] && { os=1; user=1; }
