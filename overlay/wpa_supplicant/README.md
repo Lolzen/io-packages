@@ -6,7 +6,7 @@ Replaces Void's `wpa_supplicant` (Io's default Wi-Fi backend, as on SteamOS
 | Patch | Source | Upstream |
 |---|---|---|
 | `sae-unspecified-failure-is-password-mismatch.patch` | Valve's wpa_supplicant 2:2.12-1.2 (SteamOS 3.9.2), `0001-SAE-Also-treat-UNSPECIFIED_FAILURE-as-a-password-mis.patch` (Valve task 2284) | not in hostap |
-| `rescan-1-avoid-redundant-rescan.patch` | hostap `20e1762ee` (Vignesh Raman, Collabora; Valve task 1457), exported from hostap main; Valve's 2:2.12-1.3 carries the same | hostap main since 2026-10-05, no release yet (2.12 is the latest) |
+| `rescan-1-avoid-redundant-rescan.patch` | hostap `20e1762ee` (Vignesh Raman, Collabora; Valve task 1457), exported from hostap main; Valve's 2:2.12-1.3 carries the same | hostap main since 2026-10-05, not in 2.12 or 2.12.1 |
 | `rescan-2-dont-force-rescan.patch` | hostap `ab3200b10`, as above | as above |
 
 Why:
@@ -34,6 +34,16 @@ All three patches apply to the 2.12 release (Void's source) after Void's
 own patch (the first rescan commit with fuzz 1 where it adds a helper
 function); Void's configuration with the added options builds (checked
 with the earlier, posted versions of the rescan patches).
+
+2.12.1 (2026-12-02, in Void 2026-12-03) is hostap's security release:
+SAE (use after free, double free), beacon reports (endless loop, memory),
+EAP-TTLS bounds, WNM sleep mode group keys, configuration files written
+only where `-x` allows, P2PS, SAE-PK groups 20/21, DPP PKEX and DPP over
+TCP, PASN, EAP-SAKE. The three patches apply to it as to 2.12 (xbps-src's
+default fuzz; the patched files differ from patched 2.12 exactly by
+2.12.1's own changes), and Void's configuration with Io's options builds
+without warnings (2026-12-05). Void ships 2.12.1 without patches of its
+own.
 
 Way back: the rescan patches go with the next hostap release Void ships;
 the SAE patch when hostap takes it or Valve drops it; the options when
