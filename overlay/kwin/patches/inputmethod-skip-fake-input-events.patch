@@ -14,7 +14,7 @@ This patch allows input from a physical to use the configured input
 method as usual, but skips input that comes from libei.
 ---
 diff --git a/src/input.cpp b/src/input.cpp
-index 327e713..011b7f5 100644
+index 76e0829..8b4de2f 100644
 --- a/src/input.cpp
 +++ b/src/input.cpp
 @@ -255,6 +255,13 @@ bool InputEventFilter::passToInputMethod(KeyboardKeyEvent *event)

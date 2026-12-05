@@ -20,8 +20,8 @@ lock screen. Both overlays belong together.
 `template.append`: depends on `qt6-virtualkeyboard` (Arch and Valve do;
 Void's plasma-workspace does not, `plasma-keyboard` pulls it in on Io).
 
-Applies to 6.8.3 after Void's `fix-krunner-cwd.patch` without fuzz
-(2026-11-24); not compiled here.
+Applies to 6.8.3 and 6.8.4 after Void's `fix-krunner-cwd.patch` without
+fuzz or offsets (2026-11-24, 2026-12-05); not compiled here.
 
 Way back: when Plasma brings a lock screen keyboard that works without
 kwin's input method, or Valve drops the patch.

@@ -15,7 +15,9 @@ theme; does not apply to 6.8.3, and Io's SDDM logs in on its own with
 `Relogin=true`, the greeter normally does not show) and `0003` (SDDM theme
 wallpaper, same reason).
 
-Applies to 6.8.3 after Void's `no-discover-recommendation.patch` and
-`no-intltool.patch` without fuzz or offsets (2026-11-24).
+Applies to 6.8.4 after Void's `no-discover-recommendation.patch` and
+`no-intltool.patch` without fuzz or offsets (2026-12-05; line numbers
+rebased, 6.8.4 moved three hunks by 4 lines). Valve's `holo-3.10` got
+the same 6.8.2-3 on 2026-12-01 (identical to holo-main's).
 
 Way back: with `plasma-workspace-holo`.

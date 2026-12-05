@@ -7,7 +7,7 @@ Subject: [PATCH 1/2] Revert "lockscreen: drop vkb wrapper, use
 This reverts commit 568514271dfa49398ba4c4deb95ffd3116a452fa.
 ---
 diff --git a/desktoppackage/contents/lockscreen/LockScreenUi.qml b/desktoppackage/contents/lockscreen/LockScreenUi.qml
-index 451ade8..0273662 100644
+index f4254bd..3bdf6e9 100644
 --- a/desktoppackage/contents/lockscreen/LockScreenUi.qml
 +++ b/desktoppackage/contents/lockscreen/LockScreenUi.qml
 @@ -1,6 +1,5 @@
@@ -34,7 +34,7 @@ index 451ade8..0273662 100644
  
          x: parent.x
          y: parent.y
-@@ -197,8 +195,8 @@ Item {
+@@ -201,8 +199,8 @@ Item {
              // We do not want to show the password prompt in this case.
              if (uiVisible) {
                  uiVisible = false;
@@ -45,7 +45,7 @@ index 451ade8..0273662 100644
                  }
                  root.clearPassword();
              }
-@@ -441,6 +439,17 @@ Item {
+@@ -445,6 +443,17 @@ Item {
              }
          }
  
@@ -63,7 +63,7 @@ index 451ade8..0273662 100644
          Loader {
              z: 2
              active: root.viewVisible
-@@ -473,18 +482,16 @@ Item {
+@@ -477,18 +486,16 @@ Item {
  
                  focusPolicy: Qt.TabFocus
                  text: i18ndc("plasma_shell_org.kde.plasma.desktop", "Button to show/hide virtual keyboard", "Virtual Keyboard")

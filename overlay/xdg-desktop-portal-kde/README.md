@@ -34,10 +34,16 @@ the patches do not apply.
 
 Both apply to 6.8.3 in this order after Void's
 `0001-Revert-Add-a-test-for-the-settingsportal.patch` (autotests only),
-without fuzz (checked 2026-11-24). 6.8.3 rewrote `Start()` (the dialog and
+without fuzz (checked 2026-11-24; 6.8.4 unchanged, 2026-12-05). 6.8.3 rewrote `Start()` (the dialog and
 the stream start became futures), so Valve's block now sits before
 `message.setDelayedReply(true)`, right after the restore data is read, as
 in 6.7/6.8.2; Io's function and the changed condition are unchanged.
+
+Valve's 6.8.2-1.2 (holo-main, 2026-12-02) adds
+`0002-globalshortcuts-Allow-modifier-only-shortcuts.patch` (David Redondo,
+a modifier key alone can be entered as a global shortcut, as in System
+Settings). It is on KDE's Plasma 6.8 branch after 6.8.4 and comes with
+Void's 6.8.5 (tarballs 2027-01-05); not taken (Georg, 2026-12-05).
 
 Way back: when Valve's patch is upstream, the first goes; the second stays
 as long as xdg-desktop-portal gives host applications no id without
