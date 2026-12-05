@@ -260,6 +260,25 @@ have; they need someone with the hardware.
   reverts the whole batched sparse binding for the stable branch.
   Void's Mesa 26.2.8 (2026-11-28): the 22 patches apply unchanged,
   `mesa-holo` 26.2.8_101.
+  Upstream check of 2026-12-01 to 12-04 (checked 2026-12-05): Void's
+  Plasma 6.8.4 (`kwin-holo`, `xdg-desktop-portal-kde-holo`,
+  `plasma-workspace-holo`, `plasma-desktop-holo` follow; kwin's two input
+  start-up patches are in 6.8.4) with Valve's kwin 6.8.2-1.5 (two Xwayland
+  keymap fixes from kwin master: symbols off the layout, such as Steam's
+  keyboard sends, reach X11 clients again with libxkbcommon 1.12 and
+  later); Void's wpa_supplicant 2.12.1 (hostap's security release,
+  `wpa_supplicant-holo` follows); RADV `steamos-26.05.23` (Valve's four
+  follow-ups to the batched sparse binding, 0023/0024 ported by hand,
+  `mesa-holo` 26.2.8_102); Valve's factory reset refuses unknown
+  arguments (Io's `steamos-reset-tool` too; its polkit move is what Io's
+  tool already does). Not taken: Valve's new libplasma and kglobalacceld
+  patches and the portal's modifier-only shortcuts (on Plasma's 6.8
+  branch, they come with 6.8.5 in January; `ci/void-watch.txt`),
+  `atomupd-daemon` 0.20261125 (interface 10, OOBE build lists; Io refuses
+  `GetBuilds`), the devkit service's polkit rule for enabling sshd (Io's
+  policy already allows it), plasma-desktop 6.8.2-3 on `holo-3.10` (the
+  same as main's), stable 7.3.7 (no Deck-specific change: cpufreq
+  resume, btusb, mac80211, ext4/btrfs fixes).
   The upstream side on 2026-11-11: nothing Io waits for has moved
   (gamescope's newest tag is 3.17.0, SDDM's 0.21.0, iwd's 3.12, hostap's
   2.12; PipeWire 1.6.11 and kwin 6.8.3 are released, Void has 1.6.10 and
