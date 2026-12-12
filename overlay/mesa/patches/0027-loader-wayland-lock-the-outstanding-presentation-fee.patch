@@ -1,0 +1,115 @@
+From 794b26a23d5e08a856eb4a48972304adcee3a461 Mon Sep 17 00:00:00 2001
+From: Matthew Schwartz <matthew.schwartz@linux.dev>
+Date: Sat, 5 Dec 2026 01:05:38 -0800
+Subject: [PATCH] loader/wayland: lock the outstanding presentation feedback
+ list
+
+Vulkan WSI adds presentation feedback from vkQueuePresentKHR while
+another thread can dispatch feedback events and remove entries from the
+same list. These updates are not serialized, so the race can leave freed
+entries linked and corrupt reused heap memory. This was seen as RADV BO
+list corruption in several Proton/DXVK games running under gamescope on
+Steam Deck, causing the kernel to reject submissions and the game to stop
+rendering while still accepting input and producing audio.
+
+The presented and discarded callbacks stay outside the list lock to
+avoid a lock inversion, since the present path takes the list lock
+while holding present_ids.lock and these callbacks take
+present_ids.lock themselves.
+
+Fixes: 336cbc499fae ("wsi/wayland: Move presentation tracing code into loader")
+(cherry picked from commit 02e06c8f632f6977b84f34adcf2cb91c2900a5b8)
+---
+ src/loader/loader_wayland_helper.c | 22 ++++++++++++++++++++--
+ src/loader/loader_wayland_helper.h |  3 +++
+ 2 files changed, 23 insertions(+), 2 deletions(-)
+
+diff --git a/src/loader/loader_wayland_helper.c b/src/loader/loader_wayland_helper.c
+index 4c420c589c4..79c7fbe4cf1 100644
+--- a/src/loader/loader_wayland_helper.c
++++ b/src/loader/loader_wayland_helper.c
+@@ -303,7 +303,7 @@ presentation_handle_sync_output(void *data,
+ }
+ 
+ static void
+-feedback_fini(struct loader_wayland_presentation_feedback_data *fd)
++feedback_fini_locked(struct loader_wayland_presentation_feedback_data *fd)
+ {
+    if (fd->tracing)
+       free(fd->buffer_name);
+@@ -313,6 +313,16 @@ feedback_fini(struct loader_wayland_presentation_feedback_data *fd)
+    free(fd);
+ }
+ 
++static void
++feedback_fini(struct loader_wayland_presentation_feedback_data *fd)
++{
++   struct loader_wayland_presentation *pres = fd->presentation;
++
++   simple_mtx_lock(&pres->outstanding_lock);
++   feedback_fini_locked(fd);
++   simple_mtx_unlock(&pres->outstanding_lock);
++}
++
+ static void
+ presentation_handle_presented(void *data,
+                               struct wp_presentation_feedback *feedback,
+@@ -380,6 +390,7 @@ loader_wayland_wrap_presentation(struct loader_wayland_presentation *lpf,
+    lpf->presented_callback = presented_callback;
+    lpf->discarded_callback = discarded_callback;
+    lpf->teardown_callback = teardown_callback;
++   simple_mtx_init(&lpf->outstanding_lock, mtx_plain);
+    list_inithead(&lpf->outstanding_list);
+ }
+ 
+@@ -391,12 +402,15 @@ loader_wayland_presentation_destroy(struct loader_wayland_presentation *pres)
+    if (pres->presentation == NULL)
+       return;
+ 
++   simple_mtx_lock(&pres->outstanding_lock);
+    LIST_FOR_EACH_ENTRY_SAFE(fb, tmp, &pres->outstanding_list, link) {
+       if (pres->teardown_callback)
+          pres->teardown_callback(fb->callback_data);
+ 
+-      feedback_fini(fb);
++      feedback_fini_locked(fb);
+    }
++   simple_mtx_unlock(&pres->outstanding_lock);
++   simple_mtx_destroy(&pres->outstanding_lock);
+    wl_proxy_wrapper_destroy(pres->presentation);
+    pres->presentation = NULL;
+ }
+@@ -433,5 +447,9 @@ loader_wayland_presentation_feedback(struct loader_wayland_presentation *pres,
+    wp_presentation_feedback_add_listener(fd->feedback,
+                                          &pres_feedback_listener,
+                                          fd);
++
++   /* A dispatcher may be removing an older feedback entry. */
++   simple_mtx_lock(&pres->outstanding_lock);
+    list_add(&fd->link, &pres->outstanding_list);
++   simple_mtx_unlock(&pres->outstanding_lock);
+ }
+diff --git a/src/loader/loader_wayland_helper.h b/src/loader/loader_wayland_helper.h
+index 657582f61b9..52e1c2b0043 100644
+--- a/src/loader/loader_wayland_helper.h
++++ b/src/loader/loader_wayland_helper.h
+@@ -27,6 +27,7 @@
+ #include <wayland-client.h>
+ #include "presentation-time-client-protocol.h"
+ #include "util/list.h"
++#include "util/simple_mtx.h"
+ #include "util/perf/cpu_trace.h"
+ 
+ struct loader_wayland_presentation_feedback_data;
+@@ -58,6 +59,8 @@ struct loader_wayland_presentation {
+    void (*presented_callback)(void *data, uint64_t pres_time, uint32_t refresh);
+    void (*discarded_callback)(void *data);
+    void (*teardown_callback)(void *data);
++   /* Present and feedback dispatch can run on different threads. */
++   simple_mtx_t outstanding_lock;
+    struct list_head outstanding_list;
+ };
+ 
+-- 
+2.43.0
+

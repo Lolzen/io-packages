@@ -34,6 +34,7 @@ entry fails) are in 26.2.6.
 | 0017-0020 | **Sparse binding in one ioctl:** RADV collects a submission's sparse binds and hands them to the kernel with `AMDGPU_GEM_VA2`, with the submission's semaphores as kernel-side waits and signals, instead of one ioctl per bind after a CPU wait. Active whenever the kernel has amdgpu 3.66 (not tied to `radv_vm_explicit_sync`); other kernels keep the old path (one ioctl per bind after a CPU wait). With it the `AMDGPU_VM_EXPLICIT_SYNC` path of 0005-0009 goes: `radv_vm_explicit_sync` now only keeps 0006's wait for an idle queue before old preambles are freed | Valve only |
 | 0021, 0022 | Fixes for 0019 (Matthew Schwartz): when a sparse range is unbound on a GPU with the null PRT bug (GFX10 to GFX12 except GFX9, so the Deck), each mapping of RADV's 8 MiB zero buffer now has the size of its chunk instead of the whole range (a range over 8 MiB made the `AMDGPU_GEM_VA2` ioctl fail with `-EINVAL`) and the same page flags as the old path (it was mapped without access flags) | Valve only |
 | 0023-0026 | `steamos-26.05.23` (Samuel Pitoiset, 2026-12-04), Valve's follow-ups to 0015-0022: every check of the batched path goes through one helper, `radv_vm_explicit_sync_enabled()` (the kernel's support and the `radv_vm_explicit_sync` driconf option, so the path can be switched off in one place); the unused wait objects of the single-bind path and the winsys copy of the option are removed; `radv_amdgpu_bo_va_op_multi()` frees its arrays on every return; and it passes the number of real syncobjs to the ioctl instead of the counts with dummy syncs (0019's quirk) | Valve only |
+| 0027 | Valve's `steamos-26.05.21.2` (`jupiter-3.9`, Matthew Schwartz, 2026-12-05), cherry-pick of Mesa main `02e06c8f632f`: the Wayland loader's list of outstanding presentation feedback gets a lock. `vkQueuePresentKHR` adds to it while another thread dispatches feedback and removes entries; the race corrupted freed heap memory, seen as RADV BO list corruption in Proton/DXVK games under gamescope on the Deck (the game stops rendering, sound and input go on). Not yet on Valve's main (`steamos-26.05.23`) or in Mesa 26.2.8 | Mesa main |
 
 Rebased onto 26.2.5 by Io (noted in each patch): 0008 (calls changed
 upstream, sync type moved out of the winsys), 0009 and 0014 (RADV's driconf
@@ -72,6 +73,10 @@ in `radv_device.c` with the `radeon_info` argument, not in
 changes at Io's places (the `+`/`-` lines differ from Valve's only where
 the surrounding code does); 0025 and 0026 apply unchanged. With 0001-0026
 RADV compiles without warnings (x86_64).
+
+0027 (2026-12-12) applies to 26.2.8 and after 0001-0026 without fuzz or
+offsets; RADV with the Wayland WSI (`-Dplatforms=wayland`, which builds
+`loader_wayland_helper.c`) compiles without warnings.
 
 Left out: Valve's `radv: always consider some outputs as invariant` (in
 26.2.5 already), CI expectation files and Valve's pick script.
