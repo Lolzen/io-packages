@@ -6,7 +6,7 @@ Replaces Void's `wpa_supplicant` (Io's default Wi-Fi backend, as on SteamOS
 | Patch | Source | Upstream |
 |---|---|---|
 | `sae-unspecified-failure-is-password-mismatch.patch` | Valve's wpa_supplicant 2:2.12-1.2 (SteamOS 3.9.2), `0001-SAE-Also-treat-UNSPECIFIED_FAILURE-as-a-password-mis.patch` (Valve task 2284) | not in hostap |
-| `rescan-1-avoid-redundant-rescan.patch` | hostap `20e1762ee` (Vignesh Raman, Collabora; Valve task 1457), exported from hostap main; Valve's 2:2.12-1.3 carries the same | hostap main since 2026-10-05, not in 2.12 or 2.12.1 |
+| `rescan-1-avoid-redundant-rescan.patch` | hostap `20e1762ee` (Vignesh Raman, Collabora; Valve task 1457), exported from hostap main; Valve's 2:2.12-1.3 carries the same | hostap main since 2026-10-05, not in 2.12, 2.12.1 or 2.12.2 |
 | `rescan-2-dont-force-rescan.patch` | hostap `ab3200b10`, as above | as above |
 
 Why:
@@ -44,6 +44,14 @@ default fuzz; the patched files differ from patched 2.12 exactly by
 2.12.1's own changes), and Void's configuration with Io's options builds
 without warnings (2026-12-05). Void ships 2.12.1 without patches of its
 own.
+
+2.12.2 (2026-12-07, in Void 2026-12-10), a second security release:
+stapled OCSP with OpenSSL (use after free), mesh SAE sequences, bounds in
+wpa_priv, PCSC and MACsec debug output, less sensitive debug logging
+without `-K`, more commands kept out of wpa_cli's history. The same
+checks as for 2.12.1 (2026-12-12): the patches apply as before, the
+patched files differ from patched 2.12.1 exactly by 2.12.2's changes, and
+the build has no warnings.
 
 Way back: the rescan patches go with the next hostap release Void ships;
 the SAE patch when hostap takes it or Valve drops it; the options when
