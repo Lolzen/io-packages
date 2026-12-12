@@ -1,6 +1,6 @@
 # Template file for 'vpower'
 pkgname=vpower
-version=1.6.4
+version=1.6.5
 revision=1
 wrksrc="vpower"
 build_style=cargo
@@ -13,7 +13,7 @@ maintainer="Georg <funer@gmx.at>"
 license="MIT"
 homepage="https://gitlab.steamos.cloud/jupiter/vpower"
 distfiles="https://steamdeck-packages.steamos.cloud/archlinux-mirror/sources/jupiter-main/${pkgname}-${version}-1.src.tar.gz"
-checksum=d2f2a98947147c6018b950431b2244e46c2d660547f685dd8bde8cca157e3bb8
+checksum=1f7da081c0b6ee0f259bd4a5fdc5fefd83a6b31ee2f4be6742884b6c57b7ea57
 
 # On SteamOS vpower runs as a system service. It writes battery metrics to
 # /run/vpower/ (read by Steam), and at 0.5 % battery it asks Steam to shut
