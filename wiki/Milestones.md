@@ -194,7 +194,9 @@ have; they need someone with the hardware.
   three fixes waited for their upstream release and Void: SDDM comparing its
   configuration's times in UTC (a session switch after a timezone change),
   PipeWire 1.6.11's Bluetooth fixes (in Void's 1.6.12 since 2026-11-27),
-  gamescope blanking the screen before sleep. Mesa follows Void (26.2.6 since 2026-10-29, 26.2.7 since
+  gamescope blanking the screen before sleep (in Void's 3.17.1 since
+  2026-12-06; Void builds it with elogind's `libsystemd.pc`, so the sleep
+  code is in). Mesa follows Void (26.2.6 since 2026-10-29, 26.2.7 since
   2026-11-13). Valve's changes up to
   2026-11-04 (checked 2026-11-05): 67 pure rebuilds for Arch's LLVM 23 and
   OpenSSL 4; taken: the kernel (Io moved to 7.3, see [Kernel](Kernel), with
@@ -279,6 +281,28 @@ have; they need someone with the hardware.
   policy already allows it), plasma-desktop 6.8.2-3 on `holo-3.10` (the
   same as main's), stable 7.3.7 (no Deck-specific change: cpufreq
   resume, btusb, mac80211, ext4/btrfs fixes).
+  Upstream check of 2026-12-06 to 12-12 (checked 2026-12-12): Void's
+  gamescope 3.17.1 (screen off during sleep; `gamescope-wsi` follows, its
+  layer changed); Valve's NetworkManager 1.58.1-3.5 swaps its ARP flux
+  patch for the fix NetworkManager merged (MR 2586: an address keeps its
+  defend type "always"), `NetworkManager-holo` follows; RADV
+  `steamos-26.05.21.2` (3.9 branch) locks the Wayland loader's presentation
+  feedback list (Mesa main; Proton games under gamescope stopped rendering
+  on the Deck), `mesa-holo` 26.2.8_103; vpower 1.6.5 (no "slow charger"
+  warning while the battery is nearly full); Void's wpa_supplicant 2.12.2
+  (second security release); SDDM's greeter as Valve's holo.conf 1.2
+  (layer-shell, plasma-keyboard as on-screen keyboard). Nothing to do:
+  kwin 6.8.2-1.6 (comments only), plasma-desktop 6.8.2-4 (drops the SDDM
+  theme patch Io never took), dbus 1.16.6 (rebuild; Void has it),
+  steamos-customizations (udev files moved to holo-config packages; Io has
+  `80-vlv-wobt.rules` in deck-hw-support), InputPlumber rules for Lenovo
+  and ASUS handhelds, linux-firmware-holo (Steam Machine Wi-Fi),
+  fremont-hw-support (Steam Machine), alsa-ucm-conf (ROG Xbox Ally X20),
+  atomupd-daemon 0.20261201 (service revert), the 3.10 branch catching up
+  with main. Stable 7.3.8: an amdgpu TLB invalidation fix
+  (`566ed98e48be`: unmap/map without waiting for the flush, page faults)
+  conflicts with Valve's GEM_VA2 code in `amdgpu_gem.c`/`amdgpu_vm.c`;
+  waiting for Valve's merge.
   The upstream side on 2026-11-11: nothing Io waits for has moved
   (gamescope's newest tag is 3.17.0, SDDM's 0.21.0, iwd's 3.12, hostap's
   2.12; PipeWire 1.6.11 and kwin 6.8.3 are released, Void has 1.6.10 and

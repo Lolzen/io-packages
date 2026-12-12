@@ -16,6 +16,7 @@ cec-audio-control-0.1.0-7
 cecd-0.3.0-2
 ckbcomp-1.248-1
 clang-22.1.8-1.1
+dbus-1.16.6-1.1
 ddcutil-2.1.4-1.1
 desync-1.0.3-1.1
 desync-git-0.9.2.r19.gb545768-2
@@ -71,6 +72,7 @@ kscreenlocker-6.7.3-1.1
 kupdate-notifier-git-r59.7e34c35-4
 kwin-5.27.10-4
 kwindowsystem-6.16.0-1.1
+lib32-dbus-1.16.6-1.1
 lib32-gamescope-3.16.30.2-1
 lib32-glm-1.0.0-1
 lib32-libdisplay-info-0.3.0-1
