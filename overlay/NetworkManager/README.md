@@ -6,7 +6,7 @@ Replaces Void's `NetworkManager`, `libnm` and `NetworkManager-devel`.
 |---|---|---|
 | `wifi-scan-only-last-associated-freq-after-resume.patch` | Valve's networkmanager 1.58.0-1.8 (SteamOS 3.9.2), `0001-wifi-supplicant-scan-only-the-last-associated-freq.patch` (Vignesh Raman, Collabora, 2026-07-31); unchanged in 1.58.0-1.9 and 1.58.1-3.2 | MR 2514 (`wpa-slow-reconnect`), not in 1.58.1 and not on main as of 2026-10-21 |
 | `wifi-scan-unrestricted-after-resume.patch` | Valve's networkmanager 1.58.1-3.4 (holo-main, 2026-11-19), `0001-wifi-schedule-an-unrestricted-scan-after-resume.patch` (Vignesh Raman, 2026-10-21); one hunk's context rebased (Valve's iwd mirror patch adds lines next to it, Io does not carry that patch), the changed lines are Valve's | Not on main as of 2026-11-18 |
-| `l3cfg-ignore-local-arp-flux-conflicts.patch` | Valve's networkmanager 1.58.1-3.2 (holo-main, 2026-11), `0001-l3cfg-ignore-local-ARP-flux-conflicts-while-defendin.patch` (Matthew Schwartz, 2026-10-28) | MR 2586, issue 1681; not on main as of 2026-11-03 |
+| `l3cfg-update-acd-defend-type.patch` | Valve's networkmanager 1.58.1-3.5 (holo-main, 2026-12-09), `0001-l3cfg-update-the-ACD-defend-type-of-already-configur.patch` (Matthew Schwartz, 2026-11-30); replaces Valve's earlier ARP flux patch (1.58.1-3.2 to 3.4, Io's `l3cfg-ignore-local-arp-flux-conflicts.patch`) | NetworkManager main `b645cc1c5`, MR 2586 merged 2026-12-01; not in a release yet |
 
 Why: after resume NetworkManager has wpa_supplicant scan all channels
 before it reconnects, even to the same access point, which takes several
@@ -41,12 +41,19 @@ a dock's Ethernet in the same network then sees its own Wi-Fi interface
 answering for the Ethernet address; NetworkManager's address conflict
 detection reports a conflict, leaves the address "not ready" and drops its
 routes until the connection is activated again (SteamOS issue 2512). The
-patch ignores a conflict while defending an address when the sender's MAC
-belongs to another local interface that does not have the address itself;
-a real duplicate is still reported, probing is unchanged.
+cause, as found upstream: the DHCP client probes a new address with the
+defend type "once" and the device then adds it with "always", but after a
+commit the defend type was only updated for addresses not yet configured.
+The address stayed at "once", so a second conflicting ARP packet within 10
+seconds counted as a conflict. The patch updates the defend type first;
+the address is then defended "always" and the Wi-Fi interface's answers no
+longer take its routes. (Valve's first patch instead ignored conflicts from
+the MACs of the device's own interfaces; upstream took this one.)
 
 All patches apply to 1.58.1 without offsets after Void's
-`fix-cross-clat.patch` and `fix-cross-gir.patch` (checked 2026-11-05); the
+`fix-cross-clat.patch` and `fix-cross-gir.patch` (checked 2026-11-05; the
+l3cfg patch rebased onto 1.58.1, 2026-12-12: its new test
+`/l3-acd-defend-type/1` passes in a network namespace); the
 unrestricted scan patch applies without fuzz after the other two, and
 `nm-device-wifi.c` compiles with all three (2026-11-19, meson with
 NetworkManager's warning flags).
