@@ -1,6 +1,6 @@
 # Template file for 'linux-neptune-73'
 pkgname=linux-neptune-73
-version=7.3.6
+version=7.3.10
 revision=1
 short_desc="Linux kernel with Valve neptune patches for Steam Deck (7.3 series)"
 depends="linux-firmware-amd linux-firmware-network"
@@ -15,7 +15,7 @@ if [ "${version##*.}" != 0 ]; then
 fi
 
 checksum="87363c24f10e06321eb362765521094e94471f6bff8bce2d6b3e40f39f004953
- 11f630161b995ae31bbf79e9056e22b291bd47a389c9ad542091b4f342616718"
+ 433a91c26996e24831ce8524a755ead152493adc8e3c50398b709775dd53d444"
 python_version=3
 
 # XXX Restrict archs until a proper <arch>-dotconfig is available in FILESDIR.
@@ -30,33 +30,50 @@ preserve=yes
 hostmakedepends="tar xz bc elfutils-devel flex gmp-devel kmod libmpc-devel
  pkg-config openssl-devel perl uboot-mkimage cpio pahole python3 zstd"
 
-# Valve's 7.3.5-valve1 (linux-neptune-73 7.3.5.valve1-1, jupiter-main,
-# 2026-11-26, from the archive's linux-integration repository) with stable
-# 7.3.6 merged in:
-# patches/0001-neptune-73.patch is the difference between stable 7.3.6 and
+# Valve's 7.3.9-valve2 (linux-neptune-73 7.3.9.valve2-1, jupiter-main,
+# 2026-12-18, from the archive's linux-integration repository) with stable
+# 7.3.10 merged in:
+# patches/0001-neptune-73.patch is the difference between stable 7.3.10 and
 # that merge (generated without Valve's ci/ and .gitlab-ci.yml).
-#   Valve's 7.3.5-valve1 = 7.3.1-valve3 (valve2 plus the revert of one
-#     HDMI 2.1 patch, MR 324: some TVs stayed dark in TMDS mode) with stable
-#     7.3.5 merged by Valve, plus 22 commits: 18 rtw89 backports (Steam
-#     Machine Wi-Fi; the Deck LCD's RTL8822CE is rtw88), ftrace dropping
-#     weak function locations when a module loads (faster modprobe with
-#     ftrace, MR 326), a PAT workaround for KVM guests (MR 317), release.
-#   stable 7.3.6 merged: four conflicts. Makefile (SUBLEVEL 6 with
-#     EXTRAVERSION -valve1); net/wireless/reg.c (stable's RCU global_regdb
-#     with Valve's "don't load WW regdom from firmware" kept);
-#     rtw89/Kconfig (Valve's backport without the imply lines, as
-#     upstream); dcn32_hwseq.c (Valve's dcn10 shaper helper with stable's
-#     dpp rename; DCN32 is not the Deck's display). btusb.c became
-#     btusb_main.c in 7.3.6, Valve's changes moved with it. Three stable
-#     fixes Valve already had (FreeSync range quirk, rtw89 coex) merge to
-#     nothing. Every other file: the merge changes exactly what stable
-#     changes, and Valve's changes on stable are the same before and after.
-#   Configs: Valve's config.x86_64 and config-neptune unchanged; Void's
-#     linux7.3 7.3.6_1 dotconfig; the generated .config gains only stable's
-#     new DRM_AMD_DC_DCE=y (default, same code as before).
+#   Valve's 7.3.9-valve2 = 7.3.5-valve1 with stables 7.3.8 and 7.3.9
+#     merged by Valve, plus 104 commits. For the Deck: AMD IOMMU PerfOpt
+#     for integrated GPUs (amdgpu in an identity domain, MR 345); amdgpu
+#     per-submission opt-out of implicit sync (new UAPI flag, MR 334);
+#     CRTC color pipelines (post-blend 1D LUT/curve and CTM colorops for
+#     amd display, MR 333; what gamescope 3.17.2 uses); VRR fixes (vtotal
+#     limits rebuilt on a modeset, vblank reference only on active CRTCs)
+#     and AUX backlight from the panel's luminance range. Not for the Deck:
+#     xe page-table jobs, i915 color pipeline, nouveau BAR2 fixes, 28 rtw89
+#     backports, xbox_gip hotfix, Steam Machine S4 power button, MSI Claw
+#     A8 audio quirk. Valve's 7.3.9-valve1 had all of this but MR 346 (xe).
+#   stable 7.3.10 merged: Makefile (SUBLEVEL 10 with EXTRAVERSION -valve2);
+#     sdhci-pci-gli.c (Valve's earlier version of the GL9767 UHS-II wait
+#     replaced by the final upstream one in stable; Valve's GL9750 DMA fix
+#     kept); xpad.c (stable's new 8BitDo Xbox One IDs left out: Valve moves
+#     Xbox One pads to xbox_gip, which takes all 8BitDo GIP devices);
+#     amdgpu_vm.c (stable's "r = 0" in amdgpu_vm_bo_update has no place in
+#     Valve's split of that function, which has no such path). The JMicron
+#     AHCI revert Valve already had merges to nothing.
+#   Held back: stable's "drm/amdgpu: switch vm->tlb_seq to dma_fence_chain
+#     handling v4" (c59b0a0e8582, upstream 512bf5c2e57d) is reverted in the
+#     merge. It rewrites the TLB flush tracking that Valve's batched VM
+#     update code (AMDGPU_GEM_VA2, update contexts) is built on, so it does
+#     not merge; Valve's own 7.3.10 merge will port it. Until then the
+#     amdgpu VM code is exactly Valve's 7.3.9-valve2.
+#   Every other file: the merge changes exactly what stable changes, and
+#     Valve's changes on stable are the same before and after; the 46
+#     files both sides changed compile without warnings.
+#   Configs: Valve's config.x86_64 unchanged. Valve's config-neptune lost
+#     the lines that only repeat config.x86_64 and the ones that switched
+#     off radeon, amdgpu SI/CIK and the Renoir/Rembrandt/ACP3x audio
+#     drivers, and gained ACP7.x, Halo LED and ISP4 (other hardware). The
+#     generated .config gains those as modules (plus DRM_AMD_DC_SI,
+#     RADEON_USERPTR); nothing else changes. Void's linux7.3 7.3.10_1
+#     dotconfig (its new keyring and BPF LSM options are overridden by
+#     Valve's config.x86_64 as before).
 # _valvever names Valve's tag; Valve's release commit sets the kernel's
 # EXTRAVERSION to match (the module directory is named after it).
-_valvever=valve1
+_valvever=valve2
 _kernver="${version}-${_valvever}_${revision}"
 triggers="kernel-hooks"
 kernel_hooks_version="${_kernver}"

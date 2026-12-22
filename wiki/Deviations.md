@@ -308,10 +308,11 @@ its own implementation (`io-steamos-manager`).
 
 ## Kernel
 
-- **`linux-neptune-73`, 7.3.6**, ahead of SteamOS (3.9.5: 7.2.7), built
-  from Valve's `linux-integration` tree: Valve's `7.3.5-valve1` (main
-  branch) with stable 7.3.6 merged in (Valve left a few older commits out
-  of 7.3, see [Kernel](Kernel));
+- **`linux-neptune-73`, 7.3.10**, ahead of SteamOS (3.9: 7.2.15), built
+  from Valve's `linux-integration` tree: Valve's `7.3.9-valve2` (main
+  branch) with stable 7.3.10 merged in, minus stable's amdgpu TLB sequence
+  rework, which does not fit Valve's VM code (Valve left a few older
+  commits out of 7.3, see [Kernel](Kernel));
   the 7.2 kernel stays installed as a fallback. The configuration is Void's as the base, the
   full configuration Valve's package builds from and `config-neptune` on
   top, then a few Io overrides, each with its reason — see
@@ -484,7 +485,7 @@ its own implementation (`io-steamos-manager`).
   3.9.2 ([SteamOS packages](Valve-Package-Survey)), some of them newer
   (from 3.9.3 or Valve's main branch, see [Milestones](Milestones),
   *Catching up with Valve*). The kernel is newer than SteamOS's: Valve's
-  7.3.5-valve1 with stable 7.3.6 ([Kernel](Kernel)).
+  7.3.9-valve2 with stable 7.3.10 ([Kernel](Kernel)).
 - **`steamos-systemreport`** reads socklog and Io's session logs instead of
   the journal, and checks packages with xbps instead of pacman.
 - **`timedatectl`** is a small replacement script; Steam only uses
