@@ -8,3 +8,4 @@ orca        48.6     Orca 49+: SIGUSR1 opens preferences, no SIGUSR2; Valve's pa
 iwd         3.12_1   Void with the 4 iwd security fixes (oss-security 2026-08-02; in Valve 3.12-2.2, Arch 3.12-2) or iwd 3.13
 libplasma   6.8.4    Plasma 6.8.5: tooltips close on touch press, timer stopped on release (Valve's libplasma 6.8.2-2; Plasma/6.8 e57d8f846, 3e0d12038)
 kglobalacceld 6.8.4  Plasma 6.8.5: push-to-talk kept while other keys are pressed (Valve's 6.8.2-2; Plasma/6.8 4c1f3c9, 51250d6)
+gamescope   3.17.1   gamescope 3.17.2 (Valve's jupiter-main/3.10 2026-12-18): DRM color pipelines, focus/overlay and UAF fixes, libliftoff fork; gamescope-wsi follows

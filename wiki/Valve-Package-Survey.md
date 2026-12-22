@@ -18,7 +18,7 @@ on this page.
 
 | SteamOS 3.9.2 | On Io | Notes |
 |---|---|---|
-| `linux-neptune-72` 7.2.7 (3.8.4: `linux-neptune-616` 6.16.12; Valve's main: `linux-neptune-73` 7.3.5.valve1) | `linux-neptune-73` 7.3.6 (metapackage `linux-neptune`; `linux-neptune-72` 7.2.11 kept) | Valve's `7.3.5-valve1` (2026-11-26) with stable 7.3.6 merged in; built from the configuration Valve's package uses, see [Kernel](Kernel) |
+| `linux-neptune-72` 7.2.7 (3.8.4: `linux-neptune-616` 6.16.12; Valve's main: `linux-neptune-73` 7.3.9.valve2) | `linux-neptune-73` 7.3.10 (metapackage `linux-neptune`; `linux-neptune-72` 7.2.11 kept) | Valve's `7.3.9-valve2` (2026-12-18) with stable 7.3.10 merged in (one stable amdgpu change held back); built from the configuration Valve's package uses, see [Kernel](Kernel) |
 | `jupiter-hw-support` 20260807.1 (20260327.1) | `deck-hw-support` 20260807.1 | Helpers under their `steamos-*` names, see [Helper status](Helper-Status); `steamos-update` behind them is Io's, with xbps. From 20260930.1 (SteamOS 3.9.3): the firmware updaters (`deck-firmware-updaters`) and the thumbstick and trigger calibration tools (`deck-controller-calibration`). From 20261028.1 (Valve's main): `amdgpu.dcdebugmask=0x60000` (in `io-base`, see [Kernel](Kernel)) and the automount scripts' messages; its automount of NVMe and virtio drives (Steam Machine, virtual machines) is not taken, Io hides the internal SSD |
 | `steamos-manager` 26.4.1 (26.1.0) | `steamos-manager` (Valve's main of 2026-11-10) | Valve's daemon with runit support (seven commits as the package's patches), see [Architecture](Architecture); until October 2026 Io's own implementation, `io-steamos-manager` |
 | `ec-log` 0.1 (new) | `ec-log` 0.1 | The Steam Machine's EC log; runit service linked with a `down` file, started by SteamOS Manager |
@@ -28,7 +28,7 @@ on this page.
 | `steam-jupiter-stable` 1.0.0.85-12 (-8) | `steam-jupiter` (-12) | |
 | `steamdeck-dsp` 1.02 (0.91) | `steamdeck-dsp` 1.04 (Valve's main and 3.10) | Sink loopbacks kept as in 0.91; 1.03's headphone suspend timeout; 1.04's Bluetooth monitor rule under WirePlumber 0.5.18's script name (Void has 0.5.18; with the old name the Bluetooth monitor depended on logind again) |
 | `jupiter-hibernate-disable` 0.1 (Valve's main, not on 3.9.2) | `jupiter-hibernate-disable` 0.1 | Core service instead of a oneshot unit; DMI from sysfs instead of `dmidecode` |
-| `steamdeck-kde-presets` 3.9.4 (3.8.5; 3.9.6 in 3.9's and main's branches) | 3.9.6 | 3.9.6: "Add to Steam" passes the file name to Python as an argument instead of into its code; shell scripts of the newer MIME type; the Plasma login KCM hidden |
+| `steamdeck-kde-presets` 3.9.4 (3.8.5; 3.9.6 in 3.9's branch, 3.9.7 in main's) | 3.9.7 | 3.9.7: "Return to Gaming Mode" calls `qdbus6` (Io keeps Void's `/usr/lib/qt6/bin/qdbus`). 3.9.6: "Add to Steam" passes the file name to Python as an argument instead of into its code; shell scripts of the newer MIME type; the Plasma login KCM hidden |
 | `jupiter-fan-control` 20260902.1 (20260422.2) | 20260902.1 | runit service |
 | `vpower` 1.6.3 (1.5.7; 1.6.4 in main and 3.10) | 1.6.4 | Patched hwmon path; 1.6.4 estimates charge and discharge times from `voltage_now` and detects charging after a short disconnect |
 | `xdg-desktop-portal-gamescope` 0.1.38 (0.1.33) | 0.1.38 | |
@@ -53,7 +53,7 @@ on this page.
 | `jupiter-firewall` 0.1 | 0.1 | ufw instead of firewalld |
 | `steamos-customizations-jupiter` 20260827.2 | `steamos-tuning` (parts) | Sysctls, `modules-load.d`, early HID drivers, the initramfs modules of the `steam-deck` hook (as a dracut configuration), scheduler tunings, swap file; the A/B parts are not ported (see below). Valve's suspend-then-hibernate settings and swap helper; the hibernation guard, sleep hook and resume module next to them are Io's own |
 | `steamos-tweak-mtu-probing` | in `steamos-tuning` | |
-| `lib32-gamescope` 3.16.30 (3.16.15) | `gamescope-wsi-32bit` 3.17.0 | Only gamescope's WSI layer for 32-bit Vulkan games (frame limiter, bypass, HDR), built for i686 from gamescope's source |
+| `lib32-gamescope` 3.16.30 (3.16.15) | `gamescope-wsi-32bit` 3.17.1 (as Void's gamescope) | Only gamescope's WSI layer for 32-bit Vulkan games (frame limiter, bypass, HDR), built for i686 from gamescope's source |
 | `ttf-twemoji-default` 13.1.0-2.5 | `ttf-twemoji-default` 13.1.0 | Built as Valve builds it: Fedora's Twemoji with the same glyphs removed and the same fontconfig file |
 | `wireless-domain-setter` 1.2 (new) | `wireless-domain-setter` 1.2 | runit service instead of systemd; ends at once on the LCD ("no self-managed phy's"), apart from reloading `rtw89_8852cu` when Valve's USB streaming dongle is plugged in |
 | `jupiter-legacy-support` | parts | `KillUserProcesses` (in `io-session`), `steam-web-debug-portforward`, and `steamos-update` (Io's own, with xbps behind it); Valve's own header calls the rest leftovers to be removed |
@@ -66,7 +66,7 @@ on this page.
 |---|---|
 | `holo-plymouth-themes` | `io-branding` (Valve's logos are Valve's trademarks) |
 | `holo-glibc-locales` | Void's `glibc-locales`; the image build generates the same set of locales |
-| `gamescope` 3.16.30 (3.16.23; 3.16.30.2 in 3.9's branches, SteamOS backports) | Void's gamescope 3.17.0 (Valve's main has 3.17.0 too) |
+| `gamescope` 3.16.30 (3.16.23; 3.16.30.2 in 3.9's branches, SteamOS backports) | Void's gamescope 3.17.1 (Valve's main and 3.10 have 3.17.2: color pipelines, focus and overlay fixes; waiting for Void) |
 | `gamemode`, `orca`, `speech-dispatcher`, `espeak-ng`, `sof-firmware`, `sdl2-compat`, `sdl3`, `knighttime`, `plasma-keyboard`, `noto-fonts-cjk` | Void's packages |
 | `linux-firmware-neptune`, `amd-ucode-neptune` | Void's `linux-firmware` packages (the amplifier firmware, the Wi-Fi firmware and AMD's microcode are in them). Nothing the LCD needs is missing; Io's `deck-firmware` adds Valve's older `vangogh_vcn.bin` (AMD withdrew Void's) and Valve's Realtek Bluetooth firmware, see [Deviations](Deviations) |
 | `mesa`, `vulkan-radeon` (Valve's builds) | `mesa-holo`: Void's Mesa 26.2.8 with Valve's patches, 64 and 32 bit, see [Deviations](Deviations) (*Graphics*, *Io overlay*) |
