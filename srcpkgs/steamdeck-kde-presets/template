@@ -1,6 +1,6 @@
 # Template file for 'steamdeck-kde-presets'
 pkgname=steamdeck-kde-presets
-version=3.9.6
+version=3.9.7
 revision=1
 wrksrc="steamdeck-kde-presets"
 hostmakedepends="git tar"
@@ -11,7 +11,7 @@ license="GPL-2.0-only"
 _pkgrel=1
 homepage="https://gitlab.steamos.cloud/jupiter/steamdeck-kde-presets"
 distfiles="https://steamdeck-packages.steamos.cloud/archlinux-mirror/sources/jupiter-main/${pkgname}-${version}-${_pkgrel}.src.tar.gz"
-checksum=3015723b9a87b56b9965a31ff42fd484ad3e0cecfbe6ed6ac5ada919eef9aaeb
+checksum=4c999467032701bb8588d8273eab441a172202285a3625493a112fd6fec9a35f
 
 # Valve's Plasma setup for the Deck, taken as is where it applies:
 # - Steam autostarts in the desktop (steam -silent). That is where the
@@ -31,7 +31,8 @@ checksum=3015723b9a87b56b9965a31ff42fd484ad3e0cecfbe6ed6ac5ada919eef9aaeb
 # - Return.desktop: Valve's command as it is (steamosctl's default login
 #   mode decides between switch-to-game-mode and Plasma's logout), run by
 #   bash instead of sh (it uses [[, and Void's sh is dash), with Qt 6's
-#   qdbus from /usr/lib/qt6/bin (Void installs it only there). It replaces
+#   qdbus from /usr/lib/qt6/bin instead of Arch's qdbus6 (Void installs it
+#   only there, with no qdbus6 name). It replaces
 #   io-session's own return-to-gamemode entry.
 # - IBus: the autostart stays, with Void's path to Plasma's IBus panel
 #   (/usr/libexec instead of /usr/lib). The X11-only environment is left
@@ -56,7 +57,7 @@ do_install() {
 	sed -i 's/com\.valve\.vapor\.desktop/com.valve.vapor.deck.desktop/' etc/xdg/kdeglobals
 	grep -q 'LookAndFeelPackage=com.valve.vapor.deck.desktop' etc/xdg/kdeglobals
 
-	sed -i -e "s|^Exec=sh -c |Exec=bash -c |" -e "s| qdbus | /usr/lib/qt6/bin/qdbus |" etc/skel/Desktop/Return.desktop
+	sed -i -e "s|^Exec=sh -c |Exec=bash -c |" -e "s| qdbus6 | /usr/lib/qt6/bin/qdbus |" etc/skel/Desktop/Return.desktop
 	grep -q '^Exec=bash -c .*steamosctl get-default-login-mode.*/usr/lib/qt6/bin/qdbus ' etc/skel/Desktop/Return.desktop
 
 	cp -a etc usr ${DESTDIR}/
