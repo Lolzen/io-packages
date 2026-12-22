@@ -2,8 +2,7 @@
 
 Replaces Void's `plymouth`, `plymouth-devel` and `plymouth-data`.
 
-Valve's patches from plymouth 22.02.122-7.7 (SteamOS 3.9.5, holo-3.9), in
-Valve's order. Void ships the same version without them.
+Valve's patches from plymouth 22.02.122-7.9 (holo-main), in Valve's order. Void ships the same version without them.
 
 | Patch | Valve's file | What |
 |---|---|---|
@@ -17,6 +16,7 @@ Valve's order. Void ships the same version without them.
 | 12 | `0001-drm-set-connector-content-type-to-Game` | content type "Game" on the connector (TVs switch to game mode) |
 | 13 | `0002-drm-clear-connector-HDR_OUTPUT_METADATA` | HDR output metadata cleared (TVs leave HDR mode) |
 | 14 | `0001-src-plymouthd.defaults-Increase-DeviceTimeout-from-8` | `DeviceTimeout=14` (seamless boot with slower device detection) |
+| 15 | `0001-Only-set-HDR_OUTPUT_METADATA-if-EDID-supports-HDR10` | 13 only for displays whose EDID offers HDR10 (PQ and BT.2020 RGB), as gamescope does. Without it amdgpu does a modeset at the handover on the Deck's own panel (no HDR10): a black frame before the logo animation (Valve 7.9, Collabora, 2026-12-10) |
 
 Left out: Arch's mkinitcpio/systemd shutdown patch, the systemd unit
 patches (`plymouth-quit.service.in`, `plymouth-systemd-units`) and
@@ -31,7 +31,8 @@ plymouth.
 holo.sh copies an overlay's `INSTALL` into the generated package.
 
 All 14 apply to 22.02.122 after Void's two patches (12 cleanly, two with
-fuzz); built (autoreconf, Void's configure options) on 2026-10-29.
+fuzz); built (autoreconf, Void's configure options) on 2026-10-29. 15 applies
+cleanly after them; the DRM plugin compiles with it (2026-12-22).
 
 `template.append`: `autoreconf` (patch 11 changes Makefile.am), and
 `-std=gnu17`: the regenerated configure (autoconf 2.72+) asks for C23, and
