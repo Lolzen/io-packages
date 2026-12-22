@@ -11,7 +11,7 @@ flatpak-1.14.4-2
 foxnet-1.5-5
 foxnetstatsd-1.4-5
 galileo-mura-v0.20-1
-gamescope-3.17.1-1
+gamescope-3.17.2-1
 gpu-trace-2.17-1.2
 holo-dmi-rules-1.0-1
 holo-nix-offload-0.3-2
@@ -62,10 +62,10 @@ linux-neptune-618-drm-exec-6.18.33.drmexec.valve2-3
 linux-neptune-65-6.5.0.valve23-1
 linux-neptune-65-kasan-6.5.0.valve11-3
 linux-neptune-68-6.8.12.valve12-1
-linux-neptune-72-7.2.15.valve1-2
-linux-neptune-72-devel-7.2.15.valve1-2
-linux-neptune-73-7.3.5.valve1-1
-linux-neptune-73-devel-7.3.5.valve1-1
+linux-neptune-72-7.2.15.valve.stable3.9.3-1
+linux-neptune-72-devel-7.2.15.valve.stable3.9.3-2
+linux-neptune-73-7.3.9.valve2-1
+linux-neptune-73-devel-7.3.9.valve2-1
 linux-neptune-rtw-debug-5.13.0.valve38.rtwdbg.6-1
 mangohud-josh.core.fix.r2.ge9d9f68-1
 mesa-26.1.2.221562.radeonsi_26.1.2-5
@@ -92,7 +92,7 @@ steam-jupiter-oobe-1.0.0.79-1.30
 steam-jupiter-stable-1.0.0.85-13
 steam_notif_daemon-v1.0.1-5
 steamdeck-dsp-1.04-1
-steamdeck-kde-presets-3.9.6-1
+steamdeck-kde-presets-3.9.7-1
 steamos-alias-2.0-1
 steamos-customizations-jupiter-20260916.1-1
 steamos-devkit-service-0.20250916.0-2

@@ -303,6 +303,22 @@ have; they need someone with the hardware.
   (`566ed98e48be`: unmap/map without waiting for the flush, page faults)
   conflicts with Valve's GEM_VA2 code in `amdgpu_gem.c`/`amdgpu_vm.c`;
   waiting for Valve's merge.
+  Upstream check of 2026-12-13 to 12-22 (checked 2026-12-22): the kernel
+  moves to Valve's `7.3.9-valve2` with stable 7.3.10 (Valve merged 7.3.8
+  and 7.3.9 itself, including the TLB invalidation fix above; IOMMU
+  PerfOpt for the APU, CRTC color pipelines, VRR fixes; stable's amdgpu
+  TLB sequence rework held back until Valve ports it, see
+  [Kernel](Kernel)); plymouth 22.02.122-7.9 (HDR metadata cleared only on
+  HDR10 displays: no black frame before the logo on the Deck's panel),
+  `plymouth-holo` patch 15; steamdeck-kde-presets 3.9.7 (`qdbus6` in
+  "Return to Gaming Mode"; Io's file stays the same). Waiting for Void:
+  gamescope 3.17.2 (color pipelines, focus and overlay fixes, a libliftoff
+  fork; `gamescope-wsi` follows, `void-watch`). Nothing to do: RADV
+  `steamos-26.05.24` on 3.10 (the Wayland loader fix Io has as 0027),
+  `linux-neptune-72` 7.2.15 retagged for SteamOS 3.9.3 (Io's fallback
+  kernel stays), shadow (rebuild), makedumpfile 1.8.0 (not on Io),
+  alsa-ucm-conf 1.2 on 3.10 (as main's). Linux 7.4 is out; Void has
+  `linux7.4`, Valve not yet.
   The upstream side on 2026-11-11: nothing Io waits for has moved
   (gamescope's newest tag is 3.17.0, SDDM's 0.21.0, iwd's 3.12, hostap's
   2.12; PipeWire 1.6.11 and kwin 6.8.3 are released, Void has 1.6.10 and

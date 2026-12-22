@@ -62,8 +62,8 @@ linux-neptune-618-drm-exec-6.18.33.drmexec.valve2-2
 linux-neptune-65-6.5.0.valve23-1
 linux-neptune-65-kasan-6.5.0.valve11-3
 linux-neptune-68-6.8.12.valve12-1
-linux-neptune-72-7.2.15.valve1-1
-linux-neptune-72-devel-7.2.15.valve1-1
+linux-neptune-72-7.2.15.valve.stable3.9.3-1
+linux-neptune-72-devel-7.2.15.valve.stable3.9.3-1
 linux-neptune-rtw-debug-5.13.0.valve38.rtwdbg.6-1
 mangohud-josh.core.fix.r2.ge9d9f68-1
 mesa-26.1.2.221562.radeonsi_26.1.2-2.1
@@ -102,7 +102,7 @@ udisks2-2.9.4-1.2
 umr-1.0.10-1
 upower-1.90.10-1.2
 usbhid-gadget-passthru-0.1.3-6
-vpower-1.6.3-1
+vpower-1.6.5-1
 wakehook-2.1-3
 wayland-1.23.0-1
 wayland-protocols-1.36-1
