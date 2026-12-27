@@ -42,7 +42,7 @@ on this page.
 | `steam_notif_daemon` 1.0.1 | 1.0.1 | sd-bus from libelogind; started by the game mode session |
 | `drm_janitor` 0.0.4 | 0.0.4 | Run by the game mode session when gamescope exits |
 | `cecd` 0.3.0 (0.2.0), `cec-audio-control` 0.1.0 | same | |
-| `gpu-trace` 2.16 (2.14) | 2.17 (SteamOS 3.9.3) | runit service |
+| `gpu-trace` 2.16 (2.14) | 2.17 (SteamOS 3.9.3) with Valve's 2.17-1.3 patch (main) | runit service |
 | `holo-zram-swap` 0.3 | 0.3 | runit service |
 | `holo-earlyoom` 1.1 | 1.1 | |
 | `holo-dmi-rules` 1.1 | 1.1 | Core service instead of tmpfiles |

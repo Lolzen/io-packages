@@ -1,0 +1,17 @@
+Don't disable ftrace globally
+
+Linux 7.3 refuses writes of 0 to kernel.ftrace_enabled, which makes
+trace-cmd -D fail and tracing never start. -d only clears the
+function-trace option.
+
+--- a/bin/gpu-trace.py
++++ b/bin/gpu-trace.py
+@@ -335,7 +335,7 @@
+             return
+ 
+         Log.info("Initializing GPU trace, please wait...")
+-        self.TraceCmd("start", "-b", "8000", "-D", "-i", self.traceEventArgs)
++        self.TraceCmd("start", "-b", "8000", "-d", "-i", self.traceEventArgs)
+         Log.info("GPU Trace started")
+ 
+     def StopCapture(self, *, quiet=False):
