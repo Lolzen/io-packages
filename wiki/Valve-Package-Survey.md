@@ -53,7 +53,7 @@ on this page.
 | `jupiter-firewall` 0.1 | 0.1 | ufw instead of firewalld |
 | `steamos-customizations-jupiter` 20260827.2 | `steamos-tuning` (parts) | Sysctls, `modules-load.d`, early HID drivers, the initramfs modules of the `steam-deck` hook (as a dracut configuration), scheduler tunings, swap file; the A/B parts are not ported (see below). Valve's suspend-then-hibernate settings and swap helper; the hibernation guard, sleep hook and resume module next to them are Io's own |
 | `steamos-tweak-mtu-probing` | in `steamos-tuning` | |
-| `lib32-gamescope` 3.16.30 (3.16.15) | `gamescope-wsi-32bit` 3.17.1 (as Void's gamescope) | Only gamescope's WSI layer for 32-bit Vulkan games (frame limiter, bypass, HDR), built for i686 from gamescope's source |
+| `lib32-gamescope` 3.16.30 (3.16.15) | `gamescope-wsi-32bit` 3.17.3 (as Void's gamescope) | Only gamescope's WSI layer for 32-bit Vulkan games (frame limiter, bypass, HDR), built for i686 from gamescope's source |
 | `ttf-twemoji-default` 13.1.0-2.5 | `ttf-twemoji-default` 13.1.0 | Built as Valve builds it: Fedora's Twemoji with the same glyphs removed and the same fontconfig file |
 | `wireless-domain-setter` 1.2 (new) | `wireless-domain-setter` 1.2 | runit service instead of systemd; ends at once on the LCD ("no self-managed phy's"), apart from reloading `rtw89_8852cu` when Valve's USB streaming dongle is plugged in |
 | `jupiter-legacy-support` | parts | `KillUserProcesses` (in `io-session`), `steam-web-debug-portforward`, and `steamos-update` (Io's own, with xbps behind it); Valve's own header calls the rest leftovers to be removed |
@@ -66,7 +66,7 @@ on this page.
 |---|---|
 | `holo-plymouth-themes` | `io-branding` (Valve's logos are Valve's trademarks) |
 | `holo-glibc-locales` | Void's `glibc-locales`; the image build generates the same set of locales |
-| `gamescope` 3.16.30 (3.16.23; 3.16.30.2 in 3.9's branches, SteamOS backports) | Void's gamescope 3.17.1 (Valve's main and 3.10 have 3.17.2: color pipelines, focus and overlay fixes; waiting for Void) |
+| `gamescope` 3.16.30 (3.16.23; 3.16.30.2 in 3.9's branches, SteamOS backports) | Void's gamescope 3.17.3 (Valve's main and 3.10 have 3.17.2; 3.17.3 adds six X11 focus and window-manager fixes) |
 | `gamemode`, `orca`, `speech-dispatcher`, `espeak-ng`, `sof-firmware`, `sdl2-compat`, `sdl3`, `knighttime`, `plasma-keyboard`, `noto-fonts-cjk` | Void's packages |
 | `linux-firmware-neptune`, `amd-ucode-neptune` | Void's `linux-firmware` packages (the amplifier firmware, the Wi-Fi firmware and AMD's microcode are in them). Nothing the LCD needs is missing; Io's `deck-firmware` adds Valve's older `vangogh_vcn.bin` (AMD withdrew Void's) and Valve's Realtek Bluetooth firmware, see [Deviations](Deviations) |
 | `mesa`, `vulkan-radeon` (Valve's builds) | `mesa-holo`: Void's Mesa 26.2.8 with Valve's patches, 64 and 32 bit, see [Deviations](Deviations) (*Graphics*, *Io overlay*) |
