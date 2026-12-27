@@ -1,7 +1,7 @@
 # Template file for 'io-factory-reset'
 pkgname=io-factory-reset
 version=0.2.1
-revision=4
+revision=5
 depends="bash coreutils findutils util-linux shadow e2fsprogs xbps polkit"
 short_desc="Io's factory reset: user data, OS, or both (Steam's reset)"
 maintainer="Georg <funer@gmx.at>"
@@ -17,13 +17,15 @@ homepage="https://github.com/Lolzen/io-packages"
 # Called by Steam through steamos-reset-tool (what SteamOS 3.9.3's Steam
 # runs: os-status, then factory-reset --reset-os --reset-user-data; root
 # through polkit, org.io.steamos-reset-tool.policy), by steamos-manager
-# (FactoryReset1.PrepareFactoryReset, through steamos-reset-tool) and by Steam's helper
+# (FactoryReset1.PrepareFactoryReset, through holo-reset-tool since Valve's
+# b82d00c3b; a link to steamos-reset-tool here) and by Steam's helper
 # steamos-factory-reset-config (deck-hw-support). The
 # image's own settings come from /var/lib/io/factory-defaults, written by
 # mkrootfs.sh; installations made before fall back to the build defaults.
 do_install() {
 	vbin ${FILESDIR}/io-factory-reset
 	vbin ${FILESDIR}/steamos-reset-tool
+	ln -s steamos-reset-tool ${DESTDIR}/usr/bin/holo-reset-tool
 	vinstall ${FILESDIR}/org.io.steamos-reset-tool.policy 644 usr/share/polkit-1/actions
 	vmkdir etc/runit/core-services
 	vinstall ${FILESDIR}/04-io-factory-reset.sh 644 etc/runit/core-services

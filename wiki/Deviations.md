@@ -155,9 +155,11 @@ its own implementation (`io-steamos-manager`).
 - **`CpuScheduler1`:** the LAVD scheduler is the runit service `scx`,
   linked with a `down` file and Valve's `/etc/default/scx`; a choice lasts
   until the next boot, as on SteamOS, where `scx.service` is not enabled.
-- **`FactoryReset1`** and Steam's factory reset call `steamos-reset-tool`
-  as Valve's `platform.toml` says; on Io that is `io-factory-reset`'s (see
-  *Factory reset*).
+- **`FactoryReset1`** calls `holo-reset-tool` as Valve's `platform.toml`
+  says (Valve renamed the tool in steamos-reset 20261125.1 and
+  steamos-manager follows since b82d00c3b), Steam's factory reset calls
+  `steamos-reset-tool`; on Io both are `io-factory-reset`'s (see *Factory
+  reset*).
 - **`com.steampowered.Atomupd1`** comes from Io's `io-atomupd`, not from
   SteamOS Manager or atomupd-daemon; see *System updates*.
 - **Wi-Fi backend:** wpa_supplicant by default, as Valve ships SteamOS
@@ -652,9 +654,10 @@ wrapper), then restarts the Deck itself; `FactoryReset1.PrepareFactoryReset`
 (1 user data, 2 OS, 3 both) and the helper `steamos-factory-reset-config`
 still exist but were not called. Io has one root filesystem and no slots,
 so `io-factory-reset` does it in place, behind all three: Io's
-`/usr/bin/steamos-reset-tool` answers as Valve's (JSON on stdout) and gets
-root through polkit instead of a setuid wrapper (no password in the active
-local session, an admin's otherwise).
+`/usr/bin/steamos-reset-tool` (also as `holo-reset-tool`, Valve's name
+since 20261125.1) answers as Valve's (JSON on stdout) and gets root through
+polkit (no password in the active local session, an admin's otherwise;
+Valve's tool had a setuid wrapper until 20261125.1).
 
 - **User data**, at the next start, before any service (core service
   `04-io-factory-reset.sh`; SteamOS's initramfs runs at the same point):
