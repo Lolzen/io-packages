@@ -1,22 +1,22 @@
 # Template file for 'steamos-manager'
 pkgname=steamos-manager
-version=26.4.1.20261110
-revision=2
-_commit=2c51fc82eabc95f9a61235ca98d4a5249c14239f
+version=26.4.1.20261223
+revision=1
+_commit=b82d00c3b3d062bb4013d32a077bd5bec114d0e2
 wrksrc="steamos-manager-${_commit}"
 build_style=cargo
 hostmakedepends="pkg-config clang llvm clang21-devel"
 makedepends="glib-devel eudev-libudev-devel speech-dispatcher-devel"
 depends="dbus iw wireless_tools gsettings-desktop-schemas dconf glib runit-void
  deck-hw-support holo-networkmanager-config scx orca-holo speech-dispatcher espeak-ng at-spi2-core
- trace-cmd"
+ trace-cmd io-factory-reset>=0.2.1_5"
 conf_files="/etc/default/scx"
 short_desc="Valve's SteamOS Manager daemon, with runit support"
 maintainer="Georg <funer@gmx.at>"
 license="MIT"
 homepage="https://gitlab.steamos.cloud/holo/steamos-manager"
 distfiles="${homepage}/-/archive/${_commit}/steamos-manager-${_commit}.tar.gz"
-checksum=dfb3c28f9b5342664ebec465465bbe2ee88309a72d2b37646100c0d7fae44934
+checksum=8eaf9461c39140f4893810ae7885580224ea9316404268fe67ff98e5d1054fe0
 
 # Valve's steamos-manager, main after 26.4.1 (_commit), plus Io's runit
 # support as patches/ (seven commits, authored by Georg; offered to Valve,
@@ -43,8 +43,10 @@ checksum=dfb3c28f9b5342664ebec465465bbe2ee88309a72d2b37646100c0d7fae44934
 #   io-plasma call it at session start (steamosctl clean-temporary-sessions,
 #   as Valve's steamos-manager-session-cleanup.service, and configure-cecd)
 # - scx: a runit service linked with a down file (scx.service, not enabled)
-# - platform.toml unchanged: Valve's factory reset runs steamos-reset-tool,
-#   which on Io is io-factory-reset's (factory-reset --reset-*)
+# - platform.toml unchanged: Valve's factory reset runs holo-reset-tool
+#   (since b82d00c3b; steamos-reset-tool before), which on Io is
+#   io-factory-reset's (factory-reset --reset-*; holo-reset-tool from
+#   0.2.1_5 on, hence the versioned dependency)
 # - D-Bus policy: Io's, callers limited to root and wheel
 #
 # trace-cmd: the Wi-Fi debug mode (Steam Deck OLED only) traces the Wi-Fi

@@ -121,7 +121,7 @@ its reason.
 ## SteamOS Manager
 
 Valve's `steamos-manager`, built from Valve's source archive (main branch
-of 2026-11-10, `2c51fc8`, newer than SteamOS 3.9.2's 26.4.1) with seven
+of 2026-12-23, `b82d00c`, newer than SteamOS 3.9.2's 26.4.1) with seven
 commits that let it run without systemd, carried as the package's patches
 (`srcpkgs/steamos-manager/patches`; until 2026-11-11 as the branch `runit`
 of a fork). They were offered to Valve, who declined them (2026-10-31:
