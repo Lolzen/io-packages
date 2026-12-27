@@ -309,7 +309,7 @@ def check_manager():
     valve = r.stdout.split()[0]
     if valve != commit:
         add("manager-valve:" + valve, "SteamOS Manager",
-            "Valve's `main` is at **%s**, `srcpkgs/steamos-manager` builds %s (rebase the patches, raise the template)"
+            "Valve's `main` is at **%s**, `srcpkgs/steamos-manager` builds %s (push it to the GitHub mirror, rebase the patches, raise the template)"
             % (valve[:9], commit[:9]))
 
 

@@ -15,7 +15,7 @@ short_desc="Valve's SteamOS Manager daemon, with runit support"
 maintainer="Georg <funer@gmx.at>"
 license="MIT"
 homepage="https://gitlab.steamos.cloud/holo/steamos-manager"
-distfiles="${homepage}/-/archive/${_commit}/steamos-manager-${_commit}.tar.gz"
+distfiles="https://github.com/Lolzen/steamos-manager/archive/${_commit}.tar.gz>steamos-manager-${_commit}.tar.gz"
 checksum=8eaf9461c39140f4893810ae7885580224ea9316404268fe67ff98e5d1054fe0
 
 # Valve's steamos-manager, main after 26.4.1 (_commit), plus Io's runit
@@ -54,8 +54,12 @@ checksum=8eaf9461c39140f4893810ae7885580224ea9316404268fe67ff98e5d1054fe0
 #
 # hostmakedepends: speech-dispatcher-sys generates its bindings with
 # bindgen, which needs libclang (clang21-devel ships the unversioned
-# libclang.so that clang-sys looks for). GitLab's archive is not a release
-# file; the commit is the source.
+# libclang.so that clang-sys looks for). The archive is not a release
+# file; the commit is the source. It comes from Georg's GitHub mirror
+# (main = Valve's main): Valve's GitLab refused the archive download (403)
+# on 2026-12-27. The checksum is git archive's (gzip -n), which matched
+# GitLab's archive for the earlier commits. On a Valve update push
+# Valve's main to the mirror's main first.
 
 do_install() {
 	# Valve installs the binary as /usr/lib/steamos-manager (Makefile)
